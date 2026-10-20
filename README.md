@@ -17,3 +17,30 @@ The portable subset avoids meshes, lights, collision, flipbooks, trails and cust
 
 
 [Run the impact demo](https://almastparuyryan.github.io/day11.html?mode=impact) · [Download the source](https://almastparuyryan.github.io/day11-source.zip) · [Almast's notes](https://almastparuyryan.github.io/).
+
+
+## Validate an export bundle before creating particles
+
+For backend compatible particle effects, verify the compiled export before passing an effect to a renderer. This example pins `nixie-fx` 0.1.17 and uses the loader from the [NixieFX documentation](https://nixiefx.com/vfx-runtime-docs/). The fixture contains four synthetic effects and does not require external textures.
+
+1. Download [the fixture source](./day15-source.zip), extract it, and run `npm ci` in the extracted folder.
+2. Run `npm run verify` to regenerate the valid and invalid input fixtures from the actual exported project.
+3. Run the validator against each input:
+
+```sh
+node validate-bundle.mjs fixtures/valid/input.json
+# Observed: ACCEPT: 4 effects
+
+node validate-bundle.mjs fixtures/invalid/input.json
+# Observed: REJECT: Official VFX export is missing effects/lifecycle.json.
+# Invalid fixture exits with status 1.
+```
+
+Both inputs contain the same manifest. The invalid fixture omits the compiled lifecycle effect from `effectsByPath`. The validator requests backend `three3d` and requires the `lifecycle` effect, so it rejects that incomplete bundle before renderer construction. These are actual local validation results, not proposed output.
+
+Passing structural validation does not prove GPU behavior or the availability of every deployed asset. This fixture has no texture files to enumerate. A production bundle with file assets needs its own deployment inventory and providers. Backend support also has semantic limits: the Three.js depth setting in these examples becomes 2.5D ordering behavior in PixiJS. The portable lifecycle export validates for both backends, while the host adapts their different control APIs.
+
+AI assisted this README section for NixieFX-related marketing. The example is synthetic and makes no device-performance or identical-pixel claim.
+
+
+[Run the lifecycle lab](https://almastparuyryan.github.io/day15.html?mode=lifecycle) · [Almast’s notes](https://almastparuyryan.github.io/).
